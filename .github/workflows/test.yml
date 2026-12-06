@@ -1,0 +1,23 @@
+name: Go reference checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.7'
+      - run: gofmt -l *.go
+      - run: go test -count=1 ./...
+      - run: go vet ./...
+      - run: go test -tags=pendingexercise -count=1 ./...
+      - run: go vet -tags=pendingexercise ./...
+      - run: go mod verify
