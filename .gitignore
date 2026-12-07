@@ -1,0 +1,5 @@
+task-service
+task-service.exe
+*.test
+*.out
+stage0-handoff-learner*.json

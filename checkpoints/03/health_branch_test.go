@@ -1,0 +1,21 @@
+package main
+
+import (
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+)
+
+func TestHealthRejectsPostWithoutSuccessBody(t *testing.T) {
+	r := httptest.NewRecorder()
+	newServer().ServeHTTP(r, httptest.NewRequest(http.MethodPost, "/health", nil))
+	var p map[string]string
+	if err := json.Unmarshal(r.Body.Bytes(), &p); err != nil {
+		t.Fatal(err)
+	}
+	if r.Code != 405 || r.Header().Get("Allow") != "GET" || p["error"] != "method not allowed" || strings.Contains(r.Body.String(), "status") {
+		t.Fatalf("bad method response=%d %s", r.Code, r.Body.String())
+	}
+}

@@ -1,34 +1,14 @@
-# Go HTTP Service Basics
+# Go HTTP 服务课程参考实现
 
-This repository contains the completed reference implementation for the Go HTTP service course. Follow the course lesson text first; use this repository afterward to compare your implementation.
+本仓库保存课程完成后的代码、测试、阶段快照和合成请求数据，供读完课程后核对实现。课程正文包含项目创建步骤、完整代码、练习和答案；学习时按正文在自己的目录中编写，不需要先克隆本仓库或复制其中的文件。
 
-## Requirements
+课程的学习顺序和运行命令以官网正文为准。本仓库不提供另一套教学流程。`CHECKPOINTS.md` 仅列出快照与课程内容的对应关系。
 
-Go 1.23.1 or newer. The project uses only the Go standard library.
-
-## Check the project
+最终实现使用 Go 1.25.7 和标准库。仓库根目录可运行：
 
 ```sh
-gofmt -w *.go
 go test -count=1 ./...
 go vet ./...
-go test -tags=pendingexercise -count=1 ./...
 ```
 
-Run the service with the synthetic handoff fixture:
-
-```sh
-go run . -stage0-handoff fixtures/stage0-handoff.v1.json -port 8080
-```
-
-The service listens on `127.0.0.1`. Tasks live in process memory. The fixture is loaded read-only at startup.
-
-## Endpoints
-
-- `GET /health`
-- `GET /tasks` and `GET /tasks?status=pending`
-- `POST /tasks`
-- `PATCH /tasks/{id}/done`
-- `POST /ticket-preview` (validates and returns `subject` and `body`; it does not call a model)
-
-The server has no database, authentication, or external model connection.
+样例数据为合成内容；程序不连接模型、数据库、账号或生产服务。

@@ -10,7 +10,6 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
-	"net/url"
 	"os"
 	"os/signal"
 	"strconv"
@@ -122,24 +121,9 @@ func newServerWithTasks(initial []task) http.Handler {
 	mux.HandleFunc("/tasks", func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method {
 		case http.MethodGet:
-			values, parseErr := url.ParseQuery(r.URL.RawQuery)
-			pendingOnly := len(values) == 1 && len(values["status"]) == 1 && values.Get("status") == "pending"
-			if parseErr != nil || (len(values) != 0 && !pendingOnly) {
-				writeJSON(w, http.StatusBadRequest, map[string]string{"error": "use no query or exactly status=pending"})
-				return
-			}
 			store.mu.RLock()
 			tasks := append([]task{}, store.items...)
 			store.mu.RUnlock()
-			if pendingOnly {
-				filtered := make([]task, 0, len(tasks))
-				for _, item := range tasks {
-					if !item.Done {
-						filtered = append(filtered, item)
-					}
-				}
-				tasks = filtered
-			}
 			writeJSON(w, http.StatusOK, tasks)
 		case http.MethodPost:
 			input, err := decodeTaskRequest(w, r)
